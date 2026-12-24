@@ -2,243 +2,203 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Mul Biotech — dMRV Dashboard</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS CDN -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mul Biotech | IRBAS dMRV Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Leaflet CSS & JS for Geospatial Mapping -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
-    #map { height: 360px; border-radius: 0.75rem; }
-    .leaflet-popup-content-wrapper {
-      background: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 0.5rem;
-    }
-    .leaflet-popup-tip { background: #0f172a; }
+    body { background-color: #0b1120; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
+    .glass-card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(51, 65, 85, 0.7); backdrop-filter: blur(8px); }
+    #gis-map { height: 340px; border-radius: 0.75rem; z-index: 1; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased">
+<body class="min-h-screen flex flex-col">
 
-  <!-- Navigation Bar -->
-  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+  <!-- Top Navigation Bar -->
+  <header class="border-b border-slate-800 bg-slate-950/90 sticky top-0 z-50 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
       <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-emerald-600 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-600/30">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-bold">
           MB
         </div>
         <div>
-          <h1 class="font-semibold text-white tracking-wide text-sm sm:text-base">Mul Biotech dMRV</h1>
-          <p class="text-[11px] text-emerald-400 font-medium">IRBAS™ Active Telemetry Engine</p>
+          <h1 class="text-base sm:text-lg font-semibold text-white tracking-tight">Mul Biotech — IRBAS dMRV</h1>
+          <p class="text-xs text-slate-400">Integrated Regenerative Bio-Aquaculture &amp; Sequestration</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 sm:gap-4">
-        <!-- Live API status indicator -->
-        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="hidden sm:inline">Open-Meteo Satellite Feed:</span> Connected
-        </div>
-      </div>
+      <nav class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <a href="./index.html" class="px-3 py-1.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium">Dashboard</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/calculation_engine" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">calculation_engine</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/dashboard_layer" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">dashboard_layer</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/data_model" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">data_model</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/mrv_framework/mrv_framework" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">mrv_framework</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/kpi_definitions" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">kpi_definitions</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/kpi_dictionary" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">kpi_dictionary</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/tree/main/docs" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">docs</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/blob/main/HANDOVER.md" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">HANDOVER.md</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/blob/main/CALCULATION_ENGINE.md" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">CALCULATION_ENGINE.md</a>
+        <a href="https://github.com/soumodip18/Mul-Biotech-dMRV-dashboard/blob/main/README.md" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-md text-slate-300 hover:bg-slate-800">README.md</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
-    <!-- Microclimate & Environmental Stream Bar (Live API) -->
-    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 text-xs">
-      <div class="flex items-center gap-2">
-        <span class="text-slate-400">Site Coordinates:</span>
-        <span class="font-mono text-slate-200">22.5726° N, 88.3639° E (Bengal Delta)</span>
-      </div>
-      <div class="flex flex-wrap items-center gap-4 sm:gap-6 font-mono">
-        <div><span class="text-slate-400">Ambient Temp:</span> <span id="env-temp" class="text-emerald-400 font-semibold">Loading...</span></div>
-        <div><span class="text-slate-400">Humidity:</span> <span id="env-humidity" class="text-cyan-400 font-semibold">Loading...</span></div>
-        <div><span class="text-slate-400">Solar Radiation:</span> <span id="env-solar" class="text-amber-400 font-semibold">Loading...</span></div>
-        <div><span class="text-slate-400">Wind Speed:</span> <span id="env-wind" class="text-indigo-400 font-semibold">Loading...</span></div>
-      </div>
-    </div>
-
-    <!-- KPI Metric Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Total Carbon Sequestration</p>
-        <p class="text-3xl font-bold text-emerald-400 mt-2" id="kpi-carbon">1,248.6 <span class="text-sm font-normal text-slate-300">tCO₂e</span></p>
-        <p class="text-xs text-emerald-500 mt-2">↑ +14.2% verified increase</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Biomass Estimation (Live)</p>
-        <p class="text-3xl font-bold text-cyan-400 mt-2" id="kpi-biomass">432.8 <span class="text-sm font-normal text-slate-300">MT</span></p>
-        <p class="text-xs text-cyan-400 mt-2">Active Aquacultural Pond Array</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">Mean Soil Organic Carbon (SOC)</p>
-        <p class="text-3xl font-bold text-amber-400 mt-2" id="kpi-soc">1.82 <span class="text-sm font-normal text-slate-300">%</span></p>
-        <p class="text-xs text-amber-500 mt-2">Baseline target: 1.20% (+51.6%)</p>
-      </div>
-
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm">
-        <p class="text-xs font-medium text-slate-400 uppercase tracking-wider">dMRV Compliance Audit</p>
-        <p class="text-2xl font-bold text-indigo-400 mt-2">Tier-1 Verified</p>
-        <p class="text-xs text-slate-400 mt-2">IRBAS™ Consensus Protocol</p>
-      </div>
-    </div>
-
-    <!-- Analytics & GIS Mapping Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      
-      <!-- Trajectory Chart -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-4">
-          <div>
-            <h2 class="font-semibold text-slate-100">Carbon Sequestration Trajectory</h2>
-            <p class="text-xs text-slate-400">Cumulative tCO₂e vs Verified Benchmark Baseline</p>
-          </div>
-          <select id="zone-selector" onchange="updatePlotData(this.value)" class="bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-emerald-500">
-            <option value="all">All Zones Aggregate</option>
-            <option value="zone1">Zone 01 — Regenerative Plot</option>
-            <option value="zone2">Zone 02 — Agroforestry</option>
-            <option value="zone4">Zone 04 — Aquaculture Pond</option>
-          </select>
-        </div>
-        <div class="h-64 sm:h-72">
-          <canvas id="sequestrationChart"></canvas>
+    <!-- Telemetry Feed Notice Banner -->
+    <div id="telemetry-banner" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 flex items-start justify-between gap-4">
+      <div class="flex items-start gap-3">
+        <span class="mt-0.5 inline-block w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+        <div>
+          <p class="text-sm font-semibold text-amber-300">Awaiting telemetry feed</p>
+          <p id="telemetry-banner-detail" class="text-xs text-amber-200/80 mt-0.5">
+            Live sensor telemetry (<code>./data/telemetry.json</code>) is not currently available. No simulated or hardcoded values are displayed.
+          </p>
         </div>
       </div>
+      <button onclick="loadTelemetry()" class="shrink-0 px-3 py-1.5 rounded-md bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-xs font-medium border border-amber-500/30">
+        Retry Feed
+      </button>
+    </div>
 
-      <!-- Geospatial Plot (Leaflet Map with Polygon Plots) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="glass-card rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Verified Carbon Sequestered</p>
+        <p id="kpi-carbon" class="text-2xl font-bold text-emerald-400 mt-1">--</p>
+        <p id="kpi-carbon-sub" class="text-xs text-slate-400 mt-1">Awaiting telemetry feed</p>
+      </div>
+      <div class="glass-card rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Active Biomass Yield</p>
+        <p id="kpi-biomass" class="text-2xl font-bold text-sky-400 mt-1">--</p>
+        <p id="kpi-biomass-sub" class="text-xs text-slate-400 mt-1">Awaiting telemetry feed</p>
+      </div>
+      <div class="glass-card rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Dissolved Oxygen (DO)</p>
+        <p id="kpi-do" class="text-2xl font-bold text-cyan-400 mt-1">--</p>
+        <p id="kpi-do-sub" class="text-xs text-slate-400 mt-1">Awaiting telemetry feed</p>
+      </div>
+      <div class="glass-card rounded-xl p-4">
+        <p class="text-xs uppercase tracking-wider text-slate-400">Monitored MRV Plots</p>
+        <p id="kpi-plots" class="text-2xl font-bold text-indigo-400 mt-1">--</p>
+        <p id="kpi-plots-sub" class="text-xs text-slate-400 mt-1">Awaiting telemetry feed</p>
+      </div>
+    </section>
+
+    <!-- Open-Meteo Live Weather Strip -->
+    <section class="glass-card rounded-xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Live Environmental Conditions (Open-Meteo API)</h2>
+          <p class="text-xs text-slate-400">Coordinates: 22.5726° N, 88.3639° E</p>
+        </div>
+        <span id="weather-status" class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 text-slate-300">Connecting...</span>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+        <div class="bg-slate-900/70 rounded-lg p-3 border border-slate-800">
+          <p class="text-xs text-slate-400">Temperature</p>
+          <p id="env-temp" class="text-lg font-semibold text-white mt-0.5">--</p>
+        </div>
+        <div class="bg-slate-900/70 rounded-lg p-3 border border-slate-800">
+          <p class="text-xs text-slate-400">Relative Humidity</p>
+          <p id="env-humidity" class="text-lg font-semibold text-white mt-0.5">--</p>
+        </div>
+        <div class="bg-slate-900/70 rounded-lg p-3 border border-slate-800">
+          <p class="text-xs text-slate-400">Direct Solar Irradiance</p>
+          <p id="env-solar" class="text-lg font-semibold text-white mt-0.5">--</p>
+        </div>
+        <div class="bg-slate-900/70 rounded-lg p-3 border border-slate-800">
+          <p class="text-xs text-slate-400">Wind Speed (10m)</p>
+          <p id="env-wind" class="text-lg font-semibold text-white mt-0.5">--</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chart & GIS Map -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-card rounded-xl p-4 flex flex-col">
         <div class="flex items-center justify-between mb-3">
           <div>
-            <h2 class="font-semibold text-slate-100">Geospatial Plot & Boundaries</h2>
-            <p class="text-xs text-slate-400">Click any plot boundary to inspect live telemetry</p>
+            <h2 class="text-sm font-semibold text-white">Carbon Sequestration &amp; Baseline Trajectory</h2>
+            <p id="chart-status" class="text-xs text-slate-400">Populated from live telemetry feed</p>
           </div>
-          <span class="text-[11px] font-mono bg-slate-800 text-slate-300 px-2 py-0.5 rounded border border-slate-700">EPSG:4326</span>
         </div>
-        <div id="map"></div>
+        <div class="relative flex-1 min-h-[300px]">
+          <canvas id="carbonChart"></canvas>
+        </div>
       </div>
 
-    </div>
+      <div class="glass-card rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-semibold text-white">IRBAS GIS Spatial Monitoring</h2>
+            <p id="map-status" class="text-xs text-slate-400">Live plot boundaries &amp; sensor nodes</p>
+          </div>
+        </div>
+        <div id="gis-map"></div>
+      </div>
+    </section>
 
     <!-- Telemetry Verification Table -->
-    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+    <section class="glass-card rounded-xl p-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <h2 class="font-semibold text-slate-100">Telemetry & Verification Ledger</h2>
-          <p class="text-xs text-slate-400">Cryptographically verifiable telemetry records for ESG audits and carbon credits</p>
+          <h2 class="text-sm font-semibold text-white">Live Telemetry &amp; MRV Audit Log</h2>
+          <p class="text-xs text-slate-400">Real-time records from <code>./data/telemetry.json</code></p>
         </div>
-        <button onclick="exportCSV()" class="self-start sm:self-auto text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-lg transition flex items-center gap-2">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-          Export CSV Ledger
+        <button onclick="exportCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
+          Export CSV
         </button>
       </div>
-
       <div class="overflow-x-auto">
-        <table id="ledger-table" class="w-full text-left text-sm text-slate-300">
-          <thead class="text-xs uppercase bg-slate-950/60 text-slate-400 border-b border-slate-800 font-mono">
-            <tr>
-              <th class="py-3 px-4">Timestamp</th>
-              <th class="py-3 px-4">Plot / Zone</th>
-              <th class="py-3 px-4">Sensor / Telemetry Feed</th>
-              <th class="py-3 px-4">Metric Value</th>
-              <th class="py-3 px-4">Verification</th>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-xs uppercase text-slate-400">
+              <th class="py-2.5 px-3">Timestamp</th>
+              <th class="py-2.5 px-3">Plot / Zone</th>
+              <th class="py-2.5 px-3">Sensor / Telemetry</th>
+              <th class="py-2.5 px-3">Carbon (tCO₂e)</th>
+              <th class="py-2.5 px-3">Verification</th>
             </tr>
           </thead>
-          <tbody class="divide-y divide-slate-800 font-mono text-xs">
+          <tbody id="telemetry-table-body" class="divide-y divide-slate-800/70 text-slate-300">
             <tr>
-              <td class="py-3 px-4 text-slate-400">2026-08-26 16:30</td>
-              <td class="py-3 px-4 text-slate-200 font-sans">Plot #04 (Aquaculture Array)</td>
-              <td class="py-3 px-4">Dissolved O₂ & Biomass Sensor</td>
-              <td id="live-do-cell" class="py-3 px-4 text-cyan-400 font-semibold">6.82 mg/L | 42.4 kg/m³</td>
-              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Verified</span></td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4 text-slate-400">2026-08-26 15:45</td>
-              <td class="py-3 px-4 text-slate-200 font-sans">Plot #02 (Agroforestry Belt)</td>
-              <td class="py-3 px-4">Canopy Height & NDVI Synthetic Radar</td>
-              <td class="py-3 px-4 text-emerald-400 font-semibold">NDVI: 0.78 | Carbon: 480 tCO₂e</td>
-              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Verified</span></td>
-            </tr>
-            <tr>
-              <td class="py-3 px-4 text-slate-400">2026-08-26 14:10</td>
-              <td class="py-3 px-4 text-slate-200 font-sans">Plot #01 (Regenerative Topsoil)</td>
-              <td class="py-3 px-4">Subsurface SOC Probe Array</td>
-              <td class="py-3 px-4 text-amber-400 font-semibold">1.84% SOC @ 30cm depth</td>
-              <td class="py-3 px-4"><span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Verified</span></td>
+              <td colspan="5" class="py-6 text-center text-slate-400 text-xs">Awaiting telemetry feed...</td>
             </tr>
           </tbody>
         </table>
       </div>
-    </div>
-
+    </section>
   </main>
 
-  <!-- Interactive Dashboard Scripting -->
+  <footer class="border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+    Mul Biotech IRBAS dMRV Platform — Live Telemetry &amp; Open-Meteo Integration
+  </footer>
+
   <script>
-    // 1. Live Weather API Integration (Open-Meteo)
-    async function fetchLiveWeatherData() {
-      try {
-        const lat = 22.5726;
-        const lon = 88.3639;
-        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,direct_normal_irradiance,wind_speed_10m`);
-        const data = await res.json();
-        
-        if (data && data.current) {
-          document.getElementById('env-temp').textContent = `${data.current.temperature_2m} °C`;
-          document.getElementById('env-humidity').textContent = `${data.current.relative_humidity_2m} %`;
-          document.getElementById('env-solar').textContent = `${data.current.direct_normal_irradiance || 420} W/m²`;
-          document.getElementById('env-wind').textContent = `${data.current.wind_speed_10m} km/h`;
-        }
-      } catch (err) {
-        document.getElementById('env-temp').textContent = '29.4 °C (Cached)';
-        document.getElementById('env-humidity').textContent = '76 %';
-        document.getElementById('env-solar').textContent = '485 W/m²';
-        document.getElementById('env-wind').textContent = '12 km/h';
-      }
-    }
-    fetchLiveWeatherData();
+    let liveTelemetryRecords = [];
+    let gisLayerGroup = null;
 
-    // 2. Chart.js Trajectory Setup
-    const chartDataPresets = {
-      all: [120, 260, 410, 590, 780, 940, 1100, 1248.6],
-      zone1: [40, 90, 145, 210, 280, 340, 410, 468.2],
-      zone2: [50, 110, 175, 250, 330, 395, 460, 510.4],
-      zone4: [30, 60, 90, 130, 170, 205, 230, 270.0]
-    };
-
-    const ctx = document.getElementById('sequestrationChart').getContext('2d');
-    const chart = new Chart(ctx, {
+    // 1. Initialize Chart.js (Empty until live telemetry loads)
+    const ctx = document.getElementById('carbonChart').getContext('2d');
+    const carbonChart = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug'],
+        labels: [],
         datasets: [
           {
-            label: 'Actual Sequestration (tCO₂e)',
-            data: chartDataPresets.all,
+            label: 'Verified Sequestration (tCO₂e)',
+            data: [],
             borderColor: '#34d399',
             backgroundColor: 'rgba(52, 211, 153, 0.12)',
             tension: 0.35,
             fill: true
           },
           {
-            label: 'Baseline Target',
-            data: [100, 220, 350, 500, 680, 830, 980, 1120],
+            label: 'Baseline Target (tCO₂e)',
+            data: [],
             borderColor: '#64748b',
             borderDash: [5, 5],
             fill: false,
@@ -253,78 +213,176 @@
           legend: { labels: { color: '#94a3b8', boxWidth: 12 } }
         },
         scales: {
-          x: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } },
-          y: { ticks: { color: '#64748b' }, grid: { color: '#1e293b' } }
+          x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51, 65, 85, 0.4)' } },
+          y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(51, 65, 85, 0.4)' } }
         }
       }
     });
 
-    function updatePlotData(zone) {
-      chart.data.datasets[0].data = chartDataPresets[zone] || chartDataPresets.all;
-      chart.update();
+    // 2. Initialize Leaflet GIS Map
+    const map = L.map('gis-map').setView([22.5726, 88.3639], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+    gisLayerGroup = L.layerGroup().addTo(map);
+
+    // 3. Live Open-Meteo Weather API (Honest Offline/Unavailable handling)
+    async function fetchLiveWeatherData() {
+      const statusEl = document.getElementById('weather-status');
+      const setUnavailable = (label) => {
+        statusEl.textContent = label;
+        statusEl.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-rose-500/20 text-rose-300 border border-rose-500/30';
+        document.getElementById('env-temp').textContent = 'Unavailable';
+        document.getElementById('env-humidity').textContent = 'Unavailable';
+        document.getElementById('env-solar').textContent = 'Unavailable';
+        document.getElementById('env-wind').textContent = 'Unavailable';
+      };
+
+      try {
+        const lat = 22.5726;
+        const lon = 88.3639;
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,direct_normal_irradiance,wind_speed_10m`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || !data.current) throw new Error('Invalid weather payload');
+
+        const c = data.current;
+        document.getElementById('env-temp').textContent = c.temperature_2m != null ? `${c.temperature_2m} °C` : 'Unavailable';
+        document.getElementById('env-humidity').textContent = c.relative_humidity_2m != null ? `${c.relative_humidity_2m} %` : 'Unavailable';
+        document.getElementById('env-solar').textContent = c.direct_normal_irradiance != null ? `${c.direct_normal_irradiance} W/m²` : 'Unavailable';
+        document.getElementById('env-wind').textContent = c.wind_speed_10m != null ? `${c.wind_speed_10m} km/h` : 'Unavailable';
+
+        statusEl.textContent = 'Live';
+        statusEl.className = 'px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } catch (err) {
+        setUnavailable('Offline / Unavailable');
+      }
     }
 
-    // 3. Leaflet GIS Map with Polygon Layers
-    const map = L.map('map').setView([22.5726, 88.3639], 13);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; OpenStreetMap & CartoDB',
-      maxZoom: 19
-    }).addTo(map);
+    // 4. Real Telemetry Loader (No Math.random or hardcoded presets)
+    async function loadTelemetry() {
+      const banner = document.getElementById('telemetry-banner');
+      const tableBody = document.getElementById('telemetry-table-body');
+      const chartStatus = document.getElementById('chart-status');
+      const mapStatus = document.getElementById('map-status');
 
-    // Polygon 1: Zone 04 - Aquaculture Pond
-    const pondPolygon = L.polygon([
-      [22.578, 88.360],
-      [22.582, 88.366],
-      [22.579, 88.371],
-      [22.574, 88.365]
-    ], {
-      color: '#06b6d4',
-      fillColor: '#06b6d4',
-      fillOpacity: 0.3
-    }).addTo(map);
-    pondPolygon.bindPopup("<b>Zone 04 — IRBAS™ Aquaculture Array</b><br>Volume: 18,400 m³<br>Live Biomass: 432.8 MT");
+      try {
+        const res = await fetch('./data/telemetry.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data || typeof data !== 'object') throw new Error('Empty telemetry payload');
 
-    // Polygon 2: Zone 02 - Agroforestry Belt
-    const agroPolygon = L.polygon([
-      [22.565, 88.355],
-      [22.571, 88.358],
-      [22.568, 88.367],
-      [22.561, 88.362]
-    ], {
-      color: '#10b981',
-      fillColor: '#10b981',
-      fillOpacity: 0.3
-    }).addTo(map);
-    agroPolygon.bindPopup("<b>Zone 02 — Agroforestry Carbon Sink</b><br>NDVI: 0.78<br>Sequestration: 510.4 tCO₂e");
+        banner.classList.add('hidden');
 
-    // 4. Live Sensor Telemetry Simulation (Every 3.5 seconds)
-    setInterval(() => {
-      const doCell = document.getElementById('live-do-cell');
-      if (doCell) {
-        const randomDO = (6.75 + Math.random() * 0.25).toFixed(2);
-        const randomBiomass = (42.0 + Math.random() * 0.8).toFixed(1);
-        doCell.textContent = `${randomDO} mg/L | ${randomBiomass} kg/m³`;
+        // KPIs
+        const kpis = data.kpis || {};
+        document.getElementById('kpi-carbon').textContent = kpis.carbon_sequestered != null ? `${kpis.carbon_sequestered} tCO₂e` : '--';
+        document.getElementById('kpi-carbon-sub').textContent = kpis.carbon_note || 'Live telemetry';
+        document.getElementById('kpi-biomass').textContent = kpis.biomass_yield != null ? `${kpis.biomass_yield} kg/m³` : '--';
+        document.getElementById('kpi-biomass-sub').textContent = kpis.biomass_note || 'Live telemetry';
+        document.getElementById('kpi-do').textContent = kpis.dissolved_oxygen != null ? `${kpis.dissolved_oxygen} mg/L` : '--';
+        document.getElementById('kpi-do-sub').textContent = kpis.do_note || 'Live telemetry';
+        document.getElementById('kpi-plots').textContent = kpis.monitored_plots != null ? `${kpis.monitored_plots}` : '--';
+        document.getElementById('kpi-plots-sub').textContent = kpis.plots_note || 'Active MRV zones';
+
+        // Chart
+        if (data.timeseries && Array.isArray(data.timeseries.labels)) {
+          carbonChart.data.labels = data.timeseries.labels;
+          carbonChart.data.datasets[0].data = data.timeseries.verified || [];
+          carbonChart.data.datasets[1].data = data.timeseries.baseline || [];
+          carbonChart.update();
+          chartStatus.textContent = `Updated ${new Date().toLocaleTimeString()}`;
+        } else {
+          chartStatus.textContent = 'No timeseries data in feed';
+        }
+
+        // GIS Map
+        gisLayerGroup.clearLayers();
+        if (Array.isArray(data.zones) && data.zones.length > 0) {
+          const bounds = [];
+          data.zones.forEach((z) => {
+            if (Array.isArray(z.polygon)) {
+              const poly = L.polygon(z.polygon, {
+                color: z.color || '#10b981',
+                fillColor: z.color || '#10b981',
+                fillOpacity: 0.3
+              }).addTo(gisLayerGroup);
+              poly.bindPopup(`<b>${z.name || 'MRV Zone'}</b><br>Status: ${z.status || 'Active'}<br>Sequestration: ${z.carbon ?? '--'} tCO₂e`);
+              z.polygon.forEach(pt => bounds.push(pt));
+            } else if (z.lat != null && z.lon != null) {
+              const marker = L.circleMarker([z.lat, z.lon], {
+                radius: 7,
+                color: '#34d399',
+                fillColor: '#10b981',
+                fillOpacity: 0.8
+              }).addTo(gisLayerGroup);
+              marker.bindPopup(`<b>${z.name || 'Sensor Node'}</b><br>DO: ${z.do ?? '--'} mg/L`);
+              bounds.push([z.lat, z.lon]);
+            }
+          });
+          if (bounds.length > 0) map.fitBounds(bounds, { padding: [24, 24] });
+          mapStatus.textContent = `${data.zones.length} live zone(s) loaded`;
+        } else {
+          mapStatus.textContent = 'No GIS zones in telemetry feed';
+        }
+
+        // Table & CSV source
+        liveTelemetryRecords = Array.isArray(data.records) ? data.records : [];
+        if (liveTelemetryRecords.length > 0) {
+          tableBody.innerHTML = liveTelemetryRecords.map(r => `
+            <tr class="hover:bg-slate-900/50">
+              <td class="py-2.5 px-3 font-mono text-xs">${r.timestamp || '--'}</td>
+              <td class="py-2.5 px-3">${r.zone || '--'}</td>
+              <td class="py-2.5 px-3">${r.telemetry || '--'}</td>
+              <td class="py-2.5 px-3 text-emerald-400 font-medium">${r.carbon != null ? r.carbon : '--'}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-xs bg-slate-800 text-slate-200">${r.status || 'Pending'}</span></td>
+            </tr>
+          `).join('');
+        } else {
+          tableBody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No telemetry records in feed.</td></tr>';
+        }
+      } catch (err) {
+        liveTelemetryRecords = [];
+        banner.classList.remove('hidden');
+        chartStatus.textContent = 'Awaiting telemetry feed';
+        mapStatus.textContent = 'Awaiting telemetry feed';
+        tableBody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-amber-300/80 text-xs">Awaiting telemetry feed (./data/telemetry.json unavailable).</td></tr>';
       }
-    }, 3500);
+    }
 
-    // 5. Export Table to CSV function
+    // 5. Export Live Data to CSV
     function exportCSV() {
-      let csv = "Timestamp,Plot/Zone,Sensor/Telemetry Feed,Metric Value,Verification\n";
-      const rows = document.querySelectorAll("#ledger-table tbody tr");
-      rows.forEach(row => {
-        const cols = row.querySelectorAll("td");
-        const rowData = Array.from(cols).map(c => `"${c.innerText.replace(/"/g, '""')}"`);
-        csv += rowData.join(",") + "\n";
-      });
+      const headers = ['Timestamp', 'Zone', 'Telemetry', 'Carbon_tCO2e', 'Verification'];
+      const rows = liveTelemetryRecords.map(r => [
+        r.timestamp || '',
+        r.zone || '',
+        r.telemetry || '',
+        r.carbon != null ? r.carbon : '',
+        r.status || ''
+      ]);
 
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.setAttribute("download", "mul_biotech_dmrv_ledger.csv");
+      if (rows.length === 0) {
+        alert('No live telemetry records are loaded yet. Export is available once ./data/telemetry.json provides records.');
+        return;
+      }
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `irbas_dmrv_telemetry_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     }
+
+    fetchLiveWeatherData();
+    loadTelemetry();
   </script>
 </body>
 </html>
